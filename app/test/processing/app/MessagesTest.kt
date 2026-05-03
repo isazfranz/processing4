@@ -57,6 +57,20 @@ class MessagesTest {
 
     @Test
     fun showError() {
+        val baseMock = mockStatic(Base::class.java)
+        baseMock.`when`<Boolean> { Base.isCommandLine() }.thenReturn(true)
+
+        val err = ByteArrayOutputStream()
+        System.setErr(PrintStream(err))
+
+        val ex = RuntimeException("fail")
+
+        Messages.showError("Error", "Something failed", ex)
+
+        val output = err.toString()
+
+        assertTrue(output.contains("Error: Something failed"))
+        assertTrue(output.contains("fail"))
     }
 
     @Test
